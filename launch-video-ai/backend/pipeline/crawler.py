@@ -75,18 +75,21 @@ async def crawl_site(url: str, job_dir: str) -> dict:
             except Exception as e:
                 print(f"Warning: Failed to extract body text: {e}")
 
-            # Screenshot (Optional)
+            # Screenshot
             screenshot_file = os.path.join(job_dir, "site.png")
             try:
-                # We do a standard page screenshot rather than a full_page screenshot if the page is too long,
-                # because long screenshots can crash or render weirdly in video compositions. 
-                # Let's take a viewport-size screenshot (1280x720) or slightly longer.
-                # Actually, the checklist says page.screenshot(path=..., full_page=True). Let's do a full_page screenshot.
                 await page.screenshot(path=screenshot_file, full_page=True, timeout=10000)
                 data["screenshot_path"] = f"{job_dir}/site.png"
+                
+                # Extract dominant brand color
+                from colorthief import ColorThief
+                color_thief = ColorThief(screenshot_file)
+                dominant_color = color_thief.get_color(quality=1)
+                data["brand_color"] = f"#{dominant_color[0]:02x}{dominant_color[1]:02x}{dominant_color[2]:02x}"
             except Exception as e:
-                print(f"Warning: Screenshot failed: {e}. Continuing without screenshot.")
+                print(f"Warning: Screenshot or color extraction failed: {e}")
                 data["screenshot_path"] = ""
+                data["brand_color"] = "#6366F1"  # Default Indigo
 
         except Exception as e:
             print(f"Error crawling site: {e}")

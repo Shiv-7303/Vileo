@@ -7,3 +7,5 @@ ffmpeg-python
 python-dotenv
 colorthief
 pillow
+colorthief
+pillow

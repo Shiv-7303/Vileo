@@ -1,28 +1,32 @@
 import { Sequence, Audio } from "remotion";
 import React from "react";
-import { HeroScene } from "./scenes/HeroScene";
-import { FeatureScene } from "./scenes/FeatureScene";
-import { BenefitScene } from "./scenes/BenefitScene";
+import { ProblemScene } from "./scenes/ProblemScene";
+import { GapScene } from "./scenes/GapScene";
+import { OutcomeScene } from "./scenes/OutcomeScene";
+import { RevealScene } from "./scenes/RevealScene";
 import { CTAScene } from "./scenes/CTAScene";
 
 export interface Scene {
   id: number;
-  type: "hero" | "feature" | "benefit" | "cta";
+  type: "problem" | "gap" | "outcome" | "reveal" | "cta";
   headline: string;
-  subtitle?: string;
-  bullets?: string[];
+  old_ways?: string[];
+  product_name?: string;
+  tagline?: string;
   ctaText?: string;
   screenshotPath?: string;
   duration_seconds: number;
 }
 
-interface MainVideoProps {
+interface VideoProps {
   scenes: Scene[];
+  brandColor?: string;
   voicePath?: string;
 }
 
-export const MainVideo: React.FC<MainVideoProps> = ({
+export const MainVideo: React.FC<VideoProps> = ({
   scenes = [],
+  brandColor = "#6366F1",
   voicePath,
 }) => {
   let currentOffset = 0;
@@ -41,30 +45,42 @@ export const MainVideo: React.FC<MainVideoProps> = ({
             from={fromFrame}
             durationInFrames={durationInFrames}
           >
-            {scene.type === "hero" && (
-              <HeroScene
+            {scene.type === "problem" && (
+              <ProblemScene
                 headline={scene.headline}
-                subtitle={scene.subtitle || ""}
+                brandColor={brandColor}
+              />
+            )}
+            
+            {scene.type === "gap" && (
+              <GapScene
+                headline={scene.headline}
+                old_ways={scene.old_ways}
+                brandColor={brandColor}
+              />
+            )}
+            
+            {scene.type === "outcome" && (
+              <OutcomeScene
+                headline={scene.headline}
+                brandColor={brandColor}
+              />
+            )}
+            
+            {scene.type === "reveal" && (
+              <RevealScene
+                product_name={scene.product_name || ""}
+                tagline={scene.tagline || ""}
                 screenshotPath={scene.screenshotPath}
+                brandColor={brandColor}
               />
             )}
-            {scene.type === "feature" && (
-              <FeatureScene
-                headline={scene.headline}
-                subtitle={scene.subtitle || ""}
-                screenshotPath={scene.screenshotPath}
-              />
-            )}
-            {scene.type === "benefit" && (
-              <BenefitScene
-                headline={scene.headline}
-                bullets={scene.bullets || []}
-              />
-            )}
+            
             {scene.type === "cta" && (
               <CTAScene
                 headline={scene.headline}
                 ctaText={scene.ctaText || "Get Started"}
+                brandColor={brandColor}
               />
             )}
           </Sequence>

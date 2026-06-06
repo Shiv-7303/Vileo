@@ -3,7 +3,7 @@ import json
 import os
 import sys
 
-def render_remotion(storyboard: dict, job_dir: str) -> str:
+def render_remotion(storyboard: dict, page_data: dict, job_dir: str) -> str:
     # Convert job_dir to absolute paths to prevent issues with changing cwd
     absolute_job_dir = os.path.abspath(job_dir)
     video_raw_path = os.path.join(absolute_job_dir, "video_raw.mp4")
@@ -29,18 +29,25 @@ def render_remotion(storyboard: dict, job_dir: str) -> str:
             
         rendered_scenes.append(scene_copy)
 
+    input_props = {
+        "brandColor": storyboard.get("brandColor", page_data.get("brand_color", "#6366F1")),
+        "scenes": rendered_scenes,
+        "voicePath": voice_uri
+    }
+
+    # Save props to a JSON file to avoid Windows command-line escaping issues
+    props_file_path = os.path.join(absolute_job_dir, "props.json")
+    with open(props_file_path, "w", encoding="utf-8") as f:
+        json.dump(input_props, f, indent=2, ensure_ascii=False)
+
     # Remotion render command
-    # Using shell=True for Windows compatibility with npm/npx resolving
     cmd = [
         "npx", "remotion", "render",
         "src/Root.tsx",
         "LaunchVideo",
         video_raw_path,
         "--port=3005",
-        "--props", json.dumps({
-            "scenes": rendered_scenes,
-            "voicePath": voice_uri
-        })
+        f"--props={props_file_path}"
     ]
 
     print(f"Triggering Remotion render command: {' '.join(cmd)}")

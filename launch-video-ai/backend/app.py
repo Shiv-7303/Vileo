@@ -45,7 +45,7 @@ def run_pipeline(url: str, job_id: str, job_dir: str):
         # Step 5: Compositor rendering (Remotion)
         print(f"[Job {job_id}] Step 5: Rendering video in Remotion")
         jobs[job_id] = {"status": "rendering"}
-        raw_video = render_remotion(storyboard, job_dir)
+        raw_video = render_remotion(storyboard, page_data, job_dir)
 
         # Step 6: Final Muxing (FFmpeg)
         print(f"[Job {job_id}] Step 6: Muxing audio & video")

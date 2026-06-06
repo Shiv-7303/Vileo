@@ -51,21 +51,17 @@ Description: {page_data.get('meta_description', '')}
 Headings: {", ".join(page_data.get('headings', []))}
 Sample Page Content: {page_data.get('body_text', '')}
 
-Formulate the positioning profile of the product. Return ONLY a valid JSON object matching the following structure. Do not include markdown code block syntax (like ```json), explanations, or trailing commentary.
+Formulate the positioning profile of the product. Return ONLY a valid JSON object matching the following structure. Do not include markdown code block syntax.
 
 Required JSON Schema:
 {{
   "product_name": "Name of the product/SaaS",
   "tagline": "A punchy, clear, modern 1-sentence description",
-  "target_audience": "Who is this primarily built for?",
-  "features": [
-    "Feature 1 - brief name and 1-line benefit",
-    "Feature 2 - brief name and 1-line benefit",
-    "Feature 3 - brief name and 1-line benefit"
-  ],
-  "tone": "e.g., Professional, minimal, developer-focused, elegant",
+  "problem": "What is the core pain point or frustration the user is experiencing before using this?",
+  "competitors_gap": "What are the 'old ways' (e.g., manual work, messy spreadsheets, specific slow tools) and why do they fail?",
+  "dream_outcome": "What is the ideal state the user achieves with this product?",
   "cta_text": "e.g., Start Free, Get Started, Book a Demo",
-  "positioning": "A 2-sentence summary of the core value proposition"
+  "brand_color": "{page_data.get('brand_color', '#6366F1')}"
 }}
 """
     raw_response = call_gemini_with_retry(prompt)
@@ -85,60 +81,63 @@ Required JSON Schema:
     return understanding
 
 def generate_storyboard(understanding: dict, job_dir: str) -> dict:
-    # We will pass screenshot_path dynamically as a HTTP path or relative reference
-    # Let's write the storyboard generation prompt
     prompt = f"""
-You are a premium video director creating a 4-scene product launch trailer in the style of Linear, Vercel, or Stripe.
-The design theme is ultra-minimal, premium, dark mode, with smooth glows.
+You are a premium video director creating a high-converting 5-scene explainer video based on the psychological framework: Problem, Gap, Dream Outcome, Product Reveal, Scale+CTA.
+The narration and text must be in highly attractive and simple English so anyone can understand it.
 
-Use the following positioning analysis of the product:
+Use the following analysis of the product:
 Product Name: {understanding.get('product_name', '')}
 Tagline: {understanding.get('tagline', '')}
-Target Audience: {understanding.get('target_audience', '')}
-Features: {json.dumps(understanding.get('features', []))}
+Problem: {understanding.get('problem', '')}
+The Gap (Old Ways): {understanding.get('competitors_gap', '')}
+Dream Outcome: {understanding.get('dream_outcome', '')}
 CTA Text: {understanding.get('cta_text', '')}
-Positioning: {understanding.get('positioning', '')}
+Brand Color: {understanding.get('brand_color', '#6366F1')}
 
-Create a storyboard consisting of exactly 4 scenes. The narration should be in a calm, professional, confident voiceover (~120 words per minute pacing).
-Return ONLY a valid JSON object with the structure described below. No markdown backticks (such as ```json), no intro or outro comments.
+Create a storyboard consisting of exactly 5 scenes. 
+Return ONLY a valid JSON object with the structure described below. No markdown backticks.
 
 Required JSON Schema:
 {{
+  "brandColor": "{understanding.get('brand_color', '#6366F1')}",
   "scenes": [
     {{
       "id": 1,
-      "type": "hero",
-      "headline": "A short bold title (max 8 words) introducing the category or hook",
-      "subtitle": "A supporting subtitle (max 12 words) explaining what it is",
-      "narration": "Narration script for the voiceover. Keep it simple and confident. (~10-15 words)",
-      "duration_seconds": 7
+      "type": "problem",
+      "headline": "A short, punchy sentence highlighting the core pain point (max 8 words)",
+      "narration": "Narration script. Make them feel the pain. (~10-15 words)",
+      "duration_seconds": 6
     }},
     {{
       "id": 2,
-      "type": "feature",
-      "headline": "Short title showcasing the key primary feature (max 6 words)",
-      "subtitle": "A 1-sentence feature explanation (max 15 words)",
-      "narration": "Narration script. Explain the capability and how it works. (~15-20 words)",
-      "duration_seconds": 9
+      "type": "gap",
+      "headline": "The 'old way' is failing",
+      "old_ways": ["e.g., Messy Spreadsheets", "e.g., Slow Manual Work", "e.g., Disconnected Tools"],
+      "narration": "Narration script. Explain why the current solutions aren't enough. (~12-18 words)",
+      "duration_seconds": 7
     }},
     {{
       "id": 3,
-      "type": "benefit",
-      "headline": "A benefit-driven title (why it matters, max 8 words)",
-      "bullets": [
-        "First bullet point outlining a core benefit",
-        "Second bullet point outlining a core benefit"
-      ],
-      "narration": "Narration script. Describe the outcome: efficiency, speed, or growth. (~15-20 words)",
-      "duration_seconds": 9
+      "type": "outcome",
+      "headline": "A highly attractive, simple statement describing the dream outcome",
+      "narration": "Narration script. Put the buyer in the driving seat of success. (~12-18 words)",
+      "duration_seconds": 6
     }},
     {{
       "id": 4,
+      "type": "reveal",
+      "product_name": "{understanding.get('product_name', '')}",
+      "tagline": "{understanding.get('tagline', '')}",
+      "narration": "Introduce the solution now that desire is built. (~10-15 words)",
+      "duration_seconds": 8
+    }},
+    {{
+      "id": 5,
       "type": "cta",
-      "headline": "Closing headline or call-to-value (max 8 words)",
+      "headline": "Prove scale or final hook (e.g., Join 10,000+ creators)",
       "ctaText": "{understanding.get('cta_text', 'Get Started')}",
-      "narration": "Final closing statement. Call to action. (~10-12 words)",
-      "duration_seconds": 7
+      "narration": "Final closing statement and clear call to action. (~10-15 words)",
+      "duration_seconds": 6
     }}
   ]
 }}
