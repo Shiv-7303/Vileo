@@ -30,17 +30,29 @@ async def crawl_site(url: str, job_dir: str) -> dict:
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=True)
         try:
-            page = await browser.new_page()
+            page = await browser.new_page(
+                user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            )
             await page.set_viewport_size({"width": 1280, "height": 720})
             
             print(f"Scraping website: {url}")
-            # Wait up to 30s for network idle
             try:
                 await page.goto(url, wait_until="load", timeout=30000)
             except Exception as e:
                 print(f"Warning during page load: {e}. Continuing anyway since DOM might be ready.")
                 
-            await asyncio.sleep(2)  # Additional wait for animations/dynamic components to settle
+            # Wait for Cloudflare / bot challenges to pass
+            # Check if page title is a known challenge page
+            for attempt in range(6):
+                title = await page.title()
+                title_lower = title.lower().strip()
+                if any(challenge in title_lower for challenge in ["just a moment", "checking your browser", "attention required", "please wait", "verify you are human"]):
+                    print(f"Detected bot challenge page (attempt {attempt+1}/6): '{title}'. Waiting 5s...")
+                    await asyncio.sleep(5)
+                else:
+                    break
+            
+            await asyncio.sleep(2)  # Additional wait for animations/dynamic components
             
             # Title
             data["title"] = await page.title()
@@ -52,6 +64,17 @@ async def crawl_site(url: str, job_dir: str) -> dict:
                     data["meta_description"] = await meta_loc.first.get_attribute("content") or ""
             except Exception as e:
                 print(f"Warning: Failed to fetch meta description: {e}")
+
+            # OG Title / OG Description fallbacks
+            try:
+                og_title = page.locator('meta[property="og:title"]')
+                if await og_title.count() > 0 and not data["title"]:
+                    data["title"] = await og_title.first.get_attribute("content") or ""
+                og_desc = page.locator('meta[property="og:description"]')
+                if await og_desc.count() > 0 and not data["meta_description"]:
+                    data["meta_description"] = await og_desc.first.get_attribute("content") or ""
+            except Exception:
+                pass
 
             # Headings (H1 and first 5 H2)
             try:
@@ -69,11 +92,16 @@ async def crawl_site(url: str, job_dir: str) -> dict:
             try:
                 body_elem = page.locator("body")
                 body_text = await body_elem.inner_text()
-                # Clean up multiple newlines/whitespaces
                 body_text = re.sub(r'\s+', ' ', body_text).strip()
                 data["body_text"] = body_text[:3000]
             except Exception as e:
                 print(f"Warning: Failed to extract body text: {e}")
+
+            # Validate we actually got content (not a blocked/challenge page)
+            has_content = bool(data["headings"]) or len(data["body_text"]) > 50
+            if not has_content:
+                print(f"WARNING: Very little content extracted from {url}. The site may be blocking bots (Cloudflare, CAPTCHA, etc.).")
+                # Still continue — the AI will work with whatever we have + the screenshot
 
             # Screenshot
             screenshot_file = os.path.join(job_dir, "site.png")
@@ -89,7 +117,7 @@ async def crawl_site(url: str, job_dir: str) -> dict:
             except Exception as e:
                 print(f"Warning: Screenshot or color extraction failed: {e}")
                 data["screenshot_path"] = ""
-                data["brand_color"] = "#6366F1"  # Default Indigo
+                data["brand_color"] = "#6366F1"
 
         except Exception as e:
             print(f"Error crawling site: {e}")
@@ -103,3 +131,4 @@ async def crawl_site(url: str, job_dir: str) -> dict:
         json.dump(data, f, indent=2, ensure_ascii=False)
 
     return data
+

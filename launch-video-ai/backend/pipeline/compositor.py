@@ -64,7 +64,7 @@ def render_remotion(storyboard: dict, page_data: dict, job_dir: str) -> str:
         capture_output=True,
         text=True,
         shell=use_shell,
-        timeout=300 # 5 min timeout
+        timeout=600 # 10 min timeout
     )
 
     if result.returncode != 0:

@@ -1,43 +1,38 @@
-import { interpolate, useCurrentFrame, AbsoluteFill } from "remotion";
 import React from "react";
+import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
+import { ActiveBackground } from "../components/ActiveBackground";
+import { ScreenshotZoom } from "../components/animations/ScreenshotZoom";
 import { theme } from "../theme";
 
 interface ProblemSceneProps {
   headline: string;
+  screenshotPath?: string;
   brandColor?: string;
 }
 
-export const ProblemScene: React.FC<ProblemSceneProps> = ({ headline, brandColor = "#6366F1" }) => {
+export const ProblemScene: React.FC<ProblemSceneProps> = ({ headline, screenshotPath, brandColor = "#6366F1" }) => {
   const frame = useCurrentFrame();
-  
-  // Dramatic fade in
-  const opacity = interpolate(frame, [0, 15], [0, 1], { extrapolateRight: "clamp" });
-  // Slight zoom in for tension
-  const scale = interpolate(frame, [0, 180], [0.95, 1.05], { extrapolateRight: "clamp" });
-
-  // Create a very dark version of the brand color for the background glow
-  const glowingBackground = `radial-gradient(circle at center, ${brandColor}22 0%, #000000 70%)`;
+  const textOpacity = interpolate(frame, [0, 12], [0, 1], { extrapolateRight: "clamp" });
+  const textY = interpolate(frame, [0, 15], [25, 0], { extrapolateRight: "clamp" });
 
   return (
-    <AbsoluteFill style={{ background: glowingBackground, backgroundColor: "#000000", justifyContent: "center", alignItems: "center", padding: 80 }}>
-      <div style={{ opacity, transform: `scale(${scale})`, textAlign: "center", display: "flex", flexDirection: "column", gap: 30 }}>
-        
-        {/* Tension-building text */}
-        <h1 style={{ 
-            color: theme.text, 
-            fontSize: 90, 
-            fontFamily: theme.fontFamily, 
-            margin: 0, 
-            lineHeight: 1.1,
-            fontWeight: 800,
-            textShadow: `0 0 40px ${brandColor}44`
-        }}>
-          {headline}
-        </h1>
-        
-        <div style={{ width: 100, height: 6, backgroundColor: brandColor, margin: "0 auto", borderRadius: 10 }} />
-        
-      </div>
-    </AbsoluteFill>
+    <ActiveBackground brandColor={brandColor} variant="glow">
+      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", padding: 60 }}>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 35 }}>
+          <h1 style={{
+            opacity: textOpacity, transform: `translateY(${textY}px)`,
+            color: "#FFF", fontSize: 70, fontWeight: 800,
+            fontFamily: theme.fontFamily, margin: 0,
+            textAlign: "center", maxWidth: 1000, lineHeight: 1.15,
+            textShadow: "0 4px 20px rgba(0,0,0,0.5)",
+          }}>
+            {headline}
+          </h1>
+          {screenshotPath && (
+            <ScreenshotZoom src={screenshotPath} brandColor={brandColor} zoomStart={1.2} zoomEnd={1.5} focusY="20%" />
+          )}
+        </div>
+      </AbsoluteFill>
+    </ActiveBackground>
   );
 };
