@@ -1,4 +1,4 @@
-import { interpolate, useCurrentFrame, AbsoluteFill } from "remotion";
+import { interpolate, useCurrentFrame, AbsoluteFill, Img } from "remotion";
 import React from "react";
 import { theme } from "../theme";
 
@@ -18,7 +18,7 @@ export const FeatureScene: React.FC<FeatureSceneProps> = ({ headline, subtitle, 
         
         {screenshotPath && (
           <div style={{ borderRadius: 24, overflow: "hidden", border: `2px solid ${theme.bg}`, flexShrink: 0 }}>
-             <img src={screenshotPath} style={{ width: 600, height: 600, objectFit: "cover" }} />
+             <Img src={screenshotPath} style={{ width: 600, height: 600, objectFit: "cover" }} />
           </div>
         )}
 

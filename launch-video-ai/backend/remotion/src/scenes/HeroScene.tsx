@@ -1,4 +1,4 @@
-import { interpolate, useCurrentFrame, AbsoluteFill } from "remotion";
+import { interpolate, useCurrentFrame, AbsoluteFill, Img } from "remotion";
 import React from "react";
 import { theme } from "../theme";
 
@@ -20,7 +20,7 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ headline, subtitle, screen
         
         {screenshotPath && (
           <div style={{ marginTop: 60, borderRadius: 24, overflow: "hidden", border: `2px solid ${theme.bgSecondary}` }}>
-             <img src={screenshotPath} style={{ width: 800, height: 450, objectFit: "cover" }} />
+             <Img src={screenshotPath} style={{ width: 800, height: 450, objectFit: "cover" }} />
           </div>
         )}
       </div>

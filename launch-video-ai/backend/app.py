@@ -13,8 +13,8 @@ from pipeline.compositor import render_remotion
 from pipeline.renderer import mux_audio_video
 
 app = Flask(__name__)
-# Enable CORS for the Next.js frontend
-CORS(app, origins=["http://localhost:3000"])
+# Enable CORS for all origins to allow Remotion headless browser to fetch assets
+CORS(app)
 
 # Global job store (in-memory for MVP)
 jobs = {}
