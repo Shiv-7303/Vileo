@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
-import { ActiveBackground } from "../components/ActiveBackground";
+import { ActiveBackground, getUsableColor } from "../components/ActiveBackground";
 import { PerspectiveZoom } from "../components/animations/PerspectiveZoom";
 import { SlideUp } from "../components/animations/SlideUp";
 import { theme } from "../theme";
@@ -13,27 +13,29 @@ interface RevealSceneProps {
 }
 
 export const RevealScene: React.FC<RevealSceneProps> = ({ product_name, tagline, screenshotPath, brandColor = "#6366F1" }) => {
+  const usableColor = getUsableColor(brandColor);
+
   return (
     <ActiveBackground brandColor={brandColor} variant="brand">
-      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", padding: 60 }}>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 35, width: "100%", zIndex: 1 }}>
+      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", padding: 50 }}>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 30, width: "100%", zIndex: 1 }}>
           <SlideUp delay={0}>
             <h1 style={{
-              color: "#FFFFFF", fontSize: 68, fontFamily: theme.fontFamily,
+              color: "#FFF", fontSize: 64, fontFamily: theme.fontFamily,
               margin: 0, fontWeight: 800, textAlign: "center",
             }}>
               Meet{" "}
-              <span style={{ color: brandColor, textShadow: `0 0 30px ${brandColor}88` }}>
+              <span style={{ color: usableColor, textShadow: `0 0 30px ${usableColor}88` }}>
                 {product_name}
               </span>
             </h1>
           </SlideUp>
           <SlideUp delay={8}>
-            <p style={{ color: "rgba(255,255,255,0.6)", fontSize: 32, fontFamily: theme.fontFamily, margin: 0, textAlign: "center" }}>
+            <p style={{ color: "rgba(255,255,255,0.55)", fontSize: 30, fontFamily: theme.fontFamily, margin: 0, textAlign: "center" }}>
               {tagline}
             </p>
           </SlideUp>
-          {screenshotPath && <PerspectiveZoom src={screenshotPath} brandColor={brandColor} />}
+          {screenshotPath && <PerspectiveZoom src={screenshotPath} brandColor={usableColor} />}
         </div>
       </AbsoluteFill>
     </ActiveBackground>

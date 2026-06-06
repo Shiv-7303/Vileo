@@ -109,11 +109,33 @@ async def crawl_site(url: str, job_dir: str) -> dict:
                 await page.screenshot(path=screenshot_file, full_page=True, timeout=10000)
                 data["screenshot_path"] = f"{job_dir}/site.png"
                 
-                # Extract dominant brand color
+                # Extract brand color — prefer a vibrant color, not background white/gray
                 from colorthief import ColorThief
                 color_thief = ColorThief(screenshot_file)
-                dominant_color = color_thief.get_color(quality=1)
-                data["brand_color"] = f"#{dominant_color[0]:02x}{dominant_color[1]:02x}{dominant_color[2]:02x}"
+                
+                # Get a palette of colors and pick the most vibrant one
+                try:
+                    palette = color_thief.get_palette(color_count=6, quality=1)
+                except Exception:
+                    palette = [color_thief.get_color(quality=1)]
+                
+                # Filter out colors that are too light (backgrounds) or too dark
+                def is_usable(rgb):
+                    r, g, b = rgb
+                    luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255
+                    # Reject very light (>0.85) and very dark (<0.1) colors
+                    if luminance > 0.85 or luminance < 0.1:
+                        return False
+                    # Reject grays (low saturation)
+                    max_c = max(r, g, b)
+                    min_c = min(r, g, b)
+                    if max_c - min_c < 30:
+                        return False
+                    return True
+                
+                usable = [c for c in palette if is_usable(c)]
+                chosen = usable[0] if usable else palette[0]
+                data["brand_color"] = f"#{chosen[0]:02x}{chosen[1]:02x}{chosen[2]:02x}"
             except Exception as e:
                 print(f"Warning: Screenshot or color extraction failed: {e}")
                 data["screenshot_path"] = ""
